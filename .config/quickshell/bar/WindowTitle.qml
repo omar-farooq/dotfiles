@@ -48,10 +48,28 @@ Pill {
     visible: root.title !== ""
     interactive: false
 
+    // Constant width, matching the track pill beside it -- see SpotifyPill.
+    implicitWidth: 340
+
     // Trailing site and app noise the browsers and Office web apps append.
     // Carried over from waybar's rewrite table.
     function shorten(title) {
         return (title || "").replace(/ - Brave Search$/, "").replace(/ - Brave$/, "").replace(/ - Chromium$/, "").replace(/ - Outlook$/, "").replace(/ Microsoft Teams$/, "");
+    }
+
+    // The focused window's own icon. The class comes off the Wayland handle
+    // rather than lastIpcObject, for the reason Workspaces.qml spells out --
+    // lastIpcObject is empty for anything opened since startup.
+    Image {
+        readonly property string appClass: (root.toplevel && root.toplevel.wayland && root.toplevel.wayland.appId) || ""
+        readonly property var entry: DesktopEntries.heuristicLookup(appClass)
+
+        visible: source !== ""
+        source: entry && entry.icon ? `image://icon/${entry.icon}` : ""
+
+        width: Theme.iconSize + 2
+        height: Theme.iconSize + 2
+        sourceSize: Qt.size(width, height)
     }
 
     BarText {
@@ -64,7 +82,8 @@ Pill {
         // so the centre section moved every time focus changed or a browser tab
         // retitled itself. Narrower than the old 420 cap because it now shares
         // the centre with the track rather than sitting alone on the left.
-        width: 300
-        horizontalAlignment: Text.AlignHCenter
+        // Natural width, capped -- the pill holds the constant size, so the
+        // icon and the text stay together as one centred block.
+        width: Math.min(implicitWidth, 300)
     }
 }

@@ -29,6 +29,12 @@ import "root:/services"
 Pill {
     id: root
 
+    // A constant width, so the centre section only moves when a pill appears or
+    // disappears -- which is information -- rather than on every track change.
+    // Held here rather than on the label so the mark, the album art and the text
+    // stay together as one block, centred by Pill's own Row.
+    implicitWidth: 320
+
     // Spotify only -- see Media.preferred for why the pill is pinned to one
     // player while the keys are allowed to fall back to any.
     readonly property var player: Media.preferred
@@ -107,12 +113,13 @@ Pill {
         // the centre is a pill appearing or disappearing, which is information;
         // a track being one word longer is not.
         //
-        // The cost is slack inside the pill on a short track name, which is the
-        // deliberate trade: a stable bar beats a snug one. Centred so that slack
-        // is split evenly -- left-aligned it all pooled on the right and read as
-        // a pill that had failed to fill rather than one holding its size.
-        width: 260
-        horizontalAlignment: Text.AlignHCenter
+        // Natural width, capped. The pill itself is what holds a constant size
+        // (see implicitWidth on the root); fixing this instead centred the text
+        // but left the Spotify mark and album art stranded at the left edge,
+        // because they are separate items in the pill's Row. Sizing the pill and
+        // letting Pill's own centred Row lay the group out keeps icons and text
+        // together as one centred block.
+        width: Math.min(implicitWidth, 260)
 
         // Paused fades rather than swapping in a play glyph: the pill already
         // says what is loaded, and the only question left is whether it is
