@@ -24,6 +24,11 @@ Singleton {
     readonly property string logout: "\uf2f5"
     readonly property string reboot: "\uf021"
 
+    // Mission Control, at the end of the workspace row. th-large: a 2x2 grid,
+    // which is what the overview lays the workspaces out as. Verified present
+    // in Free Solid with `fc-list :charset=f009`.
+    readonly property string overview: "\uf009"
+
     // Tools drawer
     readonly property string tools: "\uf5fd"
     readonly property string clipboard: "\uf0ea"

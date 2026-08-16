@@ -15,6 +15,7 @@ import Quickshell
 import Quickshell.Hyprland
 import "root:/theme"
 import "root:/components"
+import "root:/services"
 
 Pill {
     id: root
@@ -166,6 +167,64 @@ Pill {
                     color: button.modelData.urgent ? Theme.danger : Theme.text
                 }
             }
+        }
+    }
+
+    // Mission Control, at the end of the row.
+    //
+    // SUPER+TAB opens it too, but a keybinding is only useful once you remember
+    // it exists -- Omar's ask, 2026-08-16. This is the same act with somewhere
+    // to point at.
+    //
+    // Not the pill's right-click, which would have been the bar's usual place
+    // for a secondary action: this Pill is deliberately `interactive: false` (a
+    // backdrop for the buttons, not a button itself), so it takes no clicks at
+    // all, and making it interactive would give the whole strip a hover and a
+    // pointer cursor it is specifically designed not to have.
+    Item {
+        // Extra separation on top of the row's own 3px, so the glyph reads as a
+        // different kind of thing rather than as a tenth workspace.
+        width: 5
+        height: 1
+    }
+
+    Rectangle {
+        id: overviewButton
+
+        implicitWidth: 24
+        implicitHeight: 20
+        radius: height / 2
+
+        // The same three-step treatment the workspace buttons use, minus the
+        // "current" state -- there is nothing for this one to be current about.
+        color: Qt.rgba(Theme.surfaceStrong.r, Theme.surfaceStrong.g, Theme.surfaceStrong.b, Overview.open ? 1.0 : (overviewHover.containsMouse ? 0.7 : 0.4))
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theme.animation
+            }
+        }
+
+        MouseArea {
+            id: overviewHover
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+
+            onClicked: Overview.toggle()
+
+            // The wheel is forwarded by hand for the same reason the workspace
+            // buttons do it: a MouseArea swallows wheel events whether or not it
+            // uses them, and scrolling should still walk the row here.
+            onWheel: event => root.wheel(event.angleDelta.y)
+        }
+
+        BarIcon {
+            anchors.centerIn: parent
+            text: Icons.overview
+            height: parent.height
+            font.pixelSize: Theme.iconSize - 3
         }
     }
 
