@@ -75,9 +75,17 @@ hl.config({
 -- versus off moved 57 pixels out of 13,200, and over the actual wallpapers it is
 -- nil, because their top strip is smooth where the bar sits. It reads as
 -- insurance rather than as a look: a pill that happens to land over busy content
--- stays clean instead of picking the texture up. Dropping pillOpacity to ~0.55
--- makes it obvious frosted glass (measured, and clearly visible) -- but that is a
--- change to how the bar looks, not to whether this rule is correct.
+-- stays clean instead of picking the texture up.
+--
+-- The obvious lever is Theme.pillOpacity, and it has been tried and rejected --
+-- Omar's call, 2026-08-16, after looking at 0.55 live on all three monitors.
+-- Do not re-propose it. Two pills get worse: the workspace row loses its
+-- backdrop, so the idle workspaces stop reading as pills at all and the active
+-- highlight loses its edge against a low-contrast pywal palette, and the Spotify
+-- pill looks worse to him as well. Everything else gains only slightly, because
+-- there is so little detail behind the bar to show through. His reasoning was
+-- that a uniform bar beats a situational gain, which is the right way round for
+-- something you look at all day.
 --
 -- blur_popups because the popout panels are xdg-popups parented to the bar's
 -- surface, not layer surfaces of their own, so they are not matched by anything
