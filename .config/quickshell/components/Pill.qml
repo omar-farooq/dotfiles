@@ -52,6 +52,12 @@ Rectangle {
     // with some wallpapers; opacity never does.
     color: Qt.rgba(accent.r, accent.g, accent.b, interactive && hovered ? 1.0 : Theme.pillOpacity)
 
+    // The edge that stops a pill dissolving into a wallpaper it happens to
+    // match. See Theme.pillBorder for the measurement and for why it is dark
+    // rather than the white used on panels.
+    border.width: 1
+    border.color: Theme.pillBorder
+
     Behavior on color {
         ColorAnimation {
             duration: Theme.animation

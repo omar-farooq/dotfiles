@@ -81,6 +81,29 @@ Singleton {
     readonly property color panelBorder: Qt.rgba(1, 1, 1, 0.12)
     readonly property int panelRadius: 14
 
+    // The pills' own edge, and deliberately the opposite polarity to
+    // panelBorder above.
+    //
+    // A pill is translucent and takes its colour from pywal, i.e. from the
+    // wallpaper -- so it is always in the same colour family as whatever is
+    // behind it. That buys harmony and guarantees nothing about contrast.
+    // Measured 2026-08-16 across one bar on one wallpaper: at the dark end the
+    // pill fill sat 21.6 luminance points above the wallpaper behind it and read
+    // clearly; at the bright end it sat 0.8 points above and the pills all but
+    // dissolved. Nothing was misconfigured -- the palette had simply landed near
+    // the backdrop, which it is free to do on any wallpaper, and thinning the
+    // pills to 0.55 made that more likely rather than causing it.
+    //
+    // A border fixes it by not depending on fill-versus-backdrop at all: an edge
+    // defines the shape whatever is behind it. DARK rather than white, because
+    // the failing case is a BRIGHT backdrop and a white hairline would vanish
+    // into it exactly as the pill does. On a dark backdrop this is nearly
+    // invisible, which is right -- that case already has 20+ points of
+    // separation and needs no help. panelBorder is white for the mirror-image
+    // reason: a panel is 0.96 opaque over its own dark ground, so its edge wants
+    // a highlight rather than a shadow.
+    readonly property color pillBorder: Qt.rgba(0, 0, 0, 0.25)
+
     // -----------------------------------------------------------------
     // Metrics
     // -----------------------------------------------------------------
