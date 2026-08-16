@@ -120,6 +120,17 @@ hl.bind(mainMod .. " + " .. "W", hl.dsp.exec_cmd("qs ipc call effects toggle"), 
 
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "RETURN", hl.dsp.exec_cmd("qs ipc call launcher toggle"), { description = "Open application launcher" })
 
+-- Mission Control: every workspace on this monitor as a live miniature.
+--
+-- TAB rather than something mnemonic because this is the "where was I?" key and
+-- it wants to be reachable without looking. It was free, as is SUPER+GRAVE if
+-- TAB turns out to fight muscle memory from alt-tab.
+--
+-- Pressing it again while the overview is up closes it, but that is handled
+-- inside the window rather than here: it holds an exclusive keyboard grab, so
+-- Hyprland never sees the second press. See overview/OverviewWindow.qml.
+hl.bind(mainMod .. " + " .. "TAB", hl.dsp.exec_cmd("qs ipc call overview toggle"), { description = "Show all workspaces (Mission Control)" })
+
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "H", hl.dsp.exec_cmd("qs ipc call keybinds toggle"), { description = "Show keybindings" })
 
 -- Quickshell already hot-reloads when its files change, so this is only for

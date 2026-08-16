@@ -27,6 +27,7 @@ import "root:/keybinds"
 import "root:/wallpaper"
 import "root:/power"
 import "root:/lock"
+import "root:/overview"
 import "root:/services"
 
 ShellRoot {
@@ -96,6 +97,8 @@ ShellRoot {
     WallpaperWindow {}
 
     PowerWindow {}
+
+    OverviewWindow {}
 
     // Not per-screen and not a Variants: WlSessionLock builds its own surface on
     // every output, because the protocol requires every output to be covered
@@ -193,6 +196,18 @@ ShellRoot {
 
         function lock(): void {
             Lock.lock();
+        }
+    }
+
+    IpcHandler {
+        target: "overview"
+
+        function toggle(): void {
+            Overview.toggle();
+        }
+
+        function close(): void {
+            Overview.hide();
         }
     }
 
