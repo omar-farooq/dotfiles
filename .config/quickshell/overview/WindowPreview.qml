@@ -63,6 +63,16 @@ Item {
         // `scale` is about the item centre by default and `anchors.centerIn`
         // keeps it there, which avoids the circular binding that sizing the
         // parent from the scaled child would create.
+        // Previews have square corners while the frame around them is rounded.
+        // Tried and backed out 2026-08-16: masking this container with a
+        // MultiEffect is the right shape of fix -- mask HERE rather than on the
+        // ScreencopyView, whose layer texture is already the window's native
+        // size, so masking there would double a 3410x1370 texture per window --
+        // but `layer.effect`'s component cannot resolve a sibling id, and
+        // `maskSource: cornerMask` fails with "cornerMask is not defined"
+        // whether the mask is declared before or after this item. Whatever the
+        // route in (a property on the layered item, a Component, an inline
+        // ShaderEffectSource), it needs finding before this is worth another go.
         Item {
             id: box
 

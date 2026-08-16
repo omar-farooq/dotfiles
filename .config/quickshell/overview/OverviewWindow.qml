@@ -85,7 +85,19 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        opacity: 0.55
+
+        // Fades in rather than snapping. The window itself appears instantly,
+        // so without this the whole screen changes brightness in one frame,
+        // which on three monitors reads as a flicker rather than as something
+        // opening.
+        opacity: Overview.open ? 0.55 : 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.animation
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
     MouseArea {
@@ -201,6 +213,27 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: keys.rowGap
                 width: keys.gridWidth
+
+                // Rises the last few percent into place as it fades in. Kept
+                // small and short: this is a view you open twenty times a day
+                // to answer a question, and anything longer than the bar's own
+                // animation would be in the way rather than pleasant.
+                opacity: Overview.open ? 1 : 0
+                scale: Overview.open ? 1 : 0.97
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.animation
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theme.animation
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 Repeater {
                     model: root.groups
