@@ -43,7 +43,7 @@ hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen(), { description = "Se
 
 hl.bind(mainMod .. " + " .. "T", hl.dsp.window.float(), { description = "Toggle active windows into floating mode" })
 
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "T", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggleallfloat.sh"), { description = "Toggle all windows into floating mode" })
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "T", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/toggleallfloat.sh"), { description = "Toggle all windows into floating mode" })
 
 --bind = $mainMod, J, togglesplit # Toggle split
 
@@ -74,7 +74,7 @@ hl.bind(mainMod .. " + " .. "G", hl.dsp.group.toggle(), { description = "Toggle 
 
 -- Actions
 
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "A", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-animations.sh"), { description = "Toggle animations" })
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "A", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/toggle-animations.sh"), { description = "Toggle animations" })
 
 -- Screenshots.
 --
@@ -108,7 +108,7 @@ hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "W", hl.dsp.exec_cmd("qs ipc cal
 
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"), { description = "Open wallpaper selector" })
 
-hl.bind(mainMod .. " + " .. "ALT" .. " + " .. "W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-automation.sh"), { description = "Start random wallpaper script" })
+hl.bind(mainMod .. " + " .. "ALT" .. " + " .. "W", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/wallpaper-automation.sh"), { description = "Start random wallpaper script" })
 
 -- The bare modifier, because W is the wallpaper family and the other three are
 -- taken. The effect picker is also on the wallpaper button's right-click, but
@@ -138,7 +138,7 @@ hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "B", hl.dsp.exec_cmd("qs ipc cal
 -- Hides the bar rather than killing it, so it returns in the state it left.
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "B", hl.dsp.exec_cmd("qs ipc call bar toggle"), { description = "Toggle the bar" })
 
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "R", hl.dsp.exec_cmd("~/.config/hypr/scripts/loadconfig.sh"), { description = "Reload hyprland config" })
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "R", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/loadconfig.sh"), { description = "Reload hyprland config" })
 
 hl.bind(mainMod .. " + " .. "V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "Open clipboard manager" })
 
@@ -168,75 +168,48 @@ hl.bind(mainMod .. " + " .. "V", hl.dsp.exec_cmd("qs ipc call clipboard toggle")
 -- off -- so a bad shader is not something you can simply undo. Reference forms
 -- are in /usr/share/hyprshade/shaders while the package is installed.
 
-hl.bind(mainMod .. " + " .. "ALT" .. " + " .. "G", hl.dsp.exec_cmd("~/.config/hypr/scripts/gamemode.sh"), { description = "Toggle game mode" })
+hl.bind(mainMod .. " + " .. "ALT" .. " + " .. "G", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/gamemode.sh"), { description = "Toggle game mode" })
 
-hl.bind(mainMod .. " + " .. "S", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-tv.sh"), { description = "Toggle moving workspace to tv" })
+hl.bind(mainMod .. " + " .. "S", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/toggle-tv.sh"), { description = "Toggle moving workspace to tv" })
 
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "L", hl.dsp.exec_cmd(
     "alacritty --class dotfiles-floating -e bash -c " ..
     "'~/.config/hypr/scripts/list-windows.sh; echo; read -n1 -s -r -p \"Press any key to close...\"'"), { description = "List all windows grouped by workspace" })
 
 -- Workspaces
+--
+-- Thirty near-identical lines until 2026-08-16, three families of ten differing
+-- only in a digit. conf/workspaces.lua already builds its rules from a loop over
+-- a table, and this is the same shape of thing, so it reads the same way now.
+--
+-- The digit row runs 1..9 then 0, and 0 means TEN -- which is the one number
+-- here with no monitor of its own. conf/workspaces.lua hands 1-3 to DP-1, 4-6 to
+-- DP-3 and 7-9 to the TV, and deliberately leaves everything above that unbound
+-- so it lands on whichever monitor has focus; ws-scroll.sh mints ids up there
+-- for the same reason. So SUPER+0 is not a gap in the blocks, it is the first of
+-- the free ones, and it follows you between screens rather than living anywhere.
+--
+-- All three families are kept because they are genuinely different acts: jump
+-- there, take this window there, take everything there.
+for index = 1, 10 do
+    -- The key for workspace 10 is 0, at the end of the row where the digits run
+    -- out. Every other id is its own key.
+    local key = index == 10 and 0 or index
 
-hl.bind(mainMod .. " + " .. 1, hl.dsp.focus({ workspace = 1 }), { description = "Open workspace 1" })
+    hl.bind(mainMod .. " + " .. key,
+        hl.dsp.focus({ workspace = index }),
+        { description = "Open workspace " .. index })
 
-hl.bind(mainMod .. " + " .. 2, hl.dsp.focus({ workspace = 2 }), { description = "Open workspace 2" })
+    hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. key,
+        hl.dsp.window.move({ workspace = index }),
+        { description = "Move active window to workspace " .. index })
 
-hl.bind(mainMod .. " + " .. 3, hl.dsp.focus({ workspace = 3 }), { description = "Open workspace 3" })
-
-hl.bind(mainMod .. " + " .. 4, hl.dsp.focus({ workspace = 4 }), { description = "Open workspace 4" })
-
-hl.bind(mainMod .. " + " .. 5, hl.dsp.focus({ workspace = 5 }), { description = "Open workspace 5" })
-
-hl.bind(mainMod .. " + " .. 6, hl.dsp.focus({ workspace = 6 }), { description = "Open workspace 6" })
-
-hl.bind(mainMod .. " + " .. 7, hl.dsp.focus({ workspace = 7 }), { description = "Open workspace 7" })
-
-hl.bind(mainMod .. " + " .. 8, hl.dsp.focus({ workspace = 8 }), { description = "Open workspace 8" })
-
-hl.bind(mainMod .. " + " .. 9, hl.dsp.focus({ workspace = 9 }), { description = "Open workspace 9" })
-
-hl.bind(mainMod .. " + " .. 0, hl.dsp.focus({ workspace = 10 }), { description = "Open workspace 10" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 1, hl.dsp.window.move({ workspace = 1 }), { description = "Move active window to workspace 1" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 2, hl.dsp.window.move({ workspace = 2 }), { description = "Move active window to workspace 2" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 3, hl.dsp.window.move({ workspace = 3 }), { description = "Move active window to workspace 3" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 4, hl.dsp.window.move({ workspace = 4 }), { description = "Move active window to workspace 4" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 5, hl.dsp.window.move({ workspace = 5 }), { description = "Move active window to workspace 5" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 6, hl.dsp.window.move({ workspace = 6 }), { description = "Move active window to workspace 6" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 7, hl.dsp.window.move({ workspace = 7 }), { description = "Move active window to workspace 7" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 8, hl.dsp.window.move({ workspace = 8 }), { description = "Move active window to workspace 8" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 9, hl.dsp.window.move({ workspace = 9 }), { description = "Move active window to workspace 9" })
-
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. 0, hl.dsp.window.move({ workspace = 10 }), { description = "Move active window to workspace 10" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 1, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 1"), { description = "Move all windows to workspace 1" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 2, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 2"), { description = "Move all windows to workspace 2" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 3, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 3"), { description = "Move all windows to workspace 3" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 4, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 4"), { description = "Move all windows to workspace 4" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 5, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 5"), { description = "Move all windows to workspace 5" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 6, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 6"), { description = "Move all windows to workspace 6" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 7, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 7"), { description = "Move all windows to workspace 7" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 8, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 8"), { description = "Move all windows to workspace 8" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 9, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 9"), { description = "Move all windows to workspace 9" })
-
-hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 0, hl.dsp.exec_cmd("~/.config/hypr/scripts/moveTo.sh 10"), { description = "Move all windows to workspace 10" })
+    -- moveTo.sh rather than a dispatcher: moving *every* window is a loop over
+    -- the workspace's clients, which there is no single dispatcher for.
+    hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. key,
+        hl.dsp.exec_cmd(HYPRSCRIPTS .. "/moveTo.sh " .. index),
+        { description = "Move all windows to workspace " .. index })
+end
 
 -- Same script the bar's workspace pills scroll with, so the wheel means one thing
 -- everywhere: up walks forward through this monitor's workspaces and makes a
@@ -244,9 +217,9 @@ hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. 0, hl.dsp.exec_cmd("~/.config/hyp
 -- every screen, which now that each monitor owns a block (conf/workspaces)
 -- would keep throwing focus onto the other panel.
 
-hl.bind(mainMod .. " + " .. "mouse_up", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws-scroll.sh next"), { description = "Open next workspace on this monitor (creates one past the end)" })
+hl.bind(mainMod .. " + " .. "mouse_up", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/ws-scroll.sh next"), { description = "Open next workspace on this monitor (creates one past the end)" })
 
-hl.bind(mainMod .. " + " .. "mouse_down", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws-scroll.sh prev"), { description = "Open previous workspace on this monitor" })
+hl.bind(mainMod .. " + " .. "mouse_down", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/ws-scroll.sh prev"), { description = "Open previous workspace on this monitor" })
 
 -- "empty" means the first empty workspace anywhere, which since the workspaces
 -- became persistent is always the second slot of the leftmost monitor -- press

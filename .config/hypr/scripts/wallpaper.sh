@@ -76,10 +76,22 @@ fi
 
 # -----------------------------------------------------
 # Check to use wallpaper cache
+#
+# On the files in ~/.config/hypr/settings, since this script reads four of them:
+# they hold ONE value each and are not scripts. Three were called blur.sh,
+# wallpaper-effect.sh and wallpaper-automation.sh until 2026-08-16 -- an ml4w
+# convention, and a plain lie about the contents ("50x30", "off", "60"). The
+# worst of it was that settings/wallpaper-automation.sh and
+# scripts/wallpaper-automation.sh were different things one directory apart, one
+# a number and one the loop that reads it. Extensions dropped, so the directory
+# now reads as what it is: a value per file, named for the value.
+#
+# wallpaper-cache is the odd one -- its EXISTENCE is the setting, not its
+# contents, which is why it is empty and only ever tested with -f.
 # -----------------------------------------------------
 
 use_cache=0
-if [ -f ~/.config/hypr/settings/wallpaper_cache ] ;then
+if [ -f ~/.config/hypr/settings/wallpaper-cache ] ;then
     use_cache=1
 fi
 
@@ -112,9 +124,9 @@ cache_file="$HOME/.config/hypr/settings/current-wallpaper"
 # did.
 blurred_wallpaper="$HOME/.cache/hypr/blurred_wallpaper.png"
 square_wallpaper="$HOME/.cache/hypr/square_wallpaper.png"
-blur_file="$HOME/.config/hypr/settings/blur.sh"
+blur_file="$HOME/.config/hypr/settings/blur"
 default_wallpaper="$HOME/wallpaper/default.jpg"
-wallpaper_effect="$HOME/.config/hypr/settings/wallpaper-effect.sh"
+wallpaper_effect="$HOME/.config/hypr/settings/wallpaper-effect"
 blur="50x30"
 blur=$(cat $blur_file)
 

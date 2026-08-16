@@ -29,7 +29,7 @@ Singleton {
     // wallpaper.sh reads the effect name from here. Moved out of the old
     // ml4w/settings/ when that directory was retired -- it is a tracked setting
     // this repo owns, so it belongs next to the config that consumes it.
-    readonly property string settingFile: `${root.home}/.config/hypr/settings/wallpaper-effect.sh`
+    readonly property string settingFile: `${root.home}/.config/hypr/settings/wallpaper-effect`
 
     // The name written in the settings file. "off" is a real value, not an
     // absence: wallpaper.sh compares against it explicitly.

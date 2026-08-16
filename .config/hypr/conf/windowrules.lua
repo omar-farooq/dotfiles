@@ -8,23 +8,15 @@
 
 -- Window rules
 
--- ----------------------------------------------------- 
-
-hl.window_rule({
-    name  = "windowrule-1",
-    match = {
-        class = "^(Microsoft-edge)$",
-    },
-    tile = true,
-})
-
-hl.window_rule({
-    name  = "brave",
-    match = {
-        class = "^(Brave-browser)$",
-    },
-    tile = true,
-})
+-- -----------------------------------------------------
+--
+-- Three rules went on 2026-08-16 because the applications are not installed and
+-- so they could never fire: Microsoft-edge and Brave-browser (both `tile`,
+-- alongside the Chromium one below) and qalculate-gtk (`float`, and the
+-- calculator on this machine is gnome-calculator, which has its own rule). Four
+-- more still carried hyprconf2lua's placeholder names -- windowrule-1, -5, -6,
+-- -7 -- which said nothing about what they matched; the survivors are named for
+-- their application like the rest.
 
 hl.window_rule({
     name  = "chromium",
@@ -43,7 +35,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "windowrule-5",
+    name  = "blueman",
     match = {
         class = "^(blueman-manager)$",
     },
@@ -51,20 +43,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "windowrule-6",
+    name  = "nm-connection-editor",
     match = {
         class = "^(nm-connection-editor)$",
     },
     float = true,
 })
 
-hl.window_rule({
-    name  = "windowrule-7",
-    match = {
-        class = "^(qalculate-gtk)$",
-    },
-    float = true,
-})
 
 -- Browser Picture in Picture
 
@@ -119,25 +104,34 @@ hl.window_rule({
     pin = true,
 })
 
--- OpenAI ChatGPT floating. The second rule matches the legacy chat.openai.com
--- domain, which now redirects to chatgpt.com -- kept because the title match is
--- on whatever the tab reports, and an old pinned tab can still say the former.
+-- OpenAI ChatGPT floating.
+--
+-- One rule since 2026-08-16; it was two, and they disagreed. Both matched on
+-- title and both floated, but the legacy chat.openai.com one also forced a
+-- 500-wide half-height window at 20,70 while the current one took the default
+-- geometry -- so the same site gave you a different window shape depending on
+-- which title the tab happened to report. That is not something either rule set
+-- out to do; it is just what happens when a rule is copied and edited. The
+-- default geometry wins here because chat.openai.com redirects to chatgpt.com,
+-- so the modern title is what actually occurs and the legacy branch was the one
+-- nobody was looking at.
+--
+-- The dots in the old domain pattern were unescaped, i.e. any character. Escaped
+-- now, though it never mattered in practice.
+--
+-- Know what this matches before adding to it: there is no ChatGPT application on
+-- this machine -- no desktop entry, no PWA, no site-specific browser, checked --
+-- so the only thing that can match is an ordinary Firefox or Chromium window
+-- whose title happens to start with "ChatGPT". Static rules like `float` are
+-- applied when a window opens, so in practice this means "open ChatGPT in a new
+-- browser window and that window floats", which is presumably the point. It
+-- would also catch anything else opening with such a title.
 hl.window_rule({
     name  = "chatgpt",
     match = {
-        title = "(ChatGPT.*)",
+        title = "(ChatGPT.*|.*chat\\.openai\\.com.*)",
     },
     float = true,
-})
-
-hl.window_rule({
-    name  = "chatgpt-legacy-domain",
-    match = {
-        title = "(.*chat.openai.com.*)",
-    },
-    float = true,
-    size = { 500, "(monitor_h*0.5)" },
-    move = { "(20)", "(70)" },
 })
 
 -- System Mission Center

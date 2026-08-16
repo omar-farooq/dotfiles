@@ -6,7 +6,7 @@
 # /_/   \_\__,_|\__\___/     \_/\_/  |_|    
 #                                          
 
-sec=$(cat ~/.config/hypr/settings/wallpaper-automation.sh)
+sec=$(cat ~/.config/hypr/settings/wallpaper-automation)
 
 # The "am I already running" flag lives in the runtime dir, not in
 # ~/.cache/hypr. It is a lock, not a setting: a reboot should clear it, and
