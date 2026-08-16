@@ -269,11 +269,26 @@ hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -q s +10%"), { des
 
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -q s 10%-"), { description = "Reduce brightness by 10%" })
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ +5%"), { description = "Increase volume by 5%" })
+-- Volume.
+--
+-- These were `pactl set-sink-volume @DEFAULT_SINK@ +5%` and a `wpctl` mute --
+-- two different CLIs for one device, neither of them the thing that actually
+-- owns the volume on this desktop. `pactl`'s `+5%` has **no ceiling**: it walks
+-- straight past 100% into PipeWire's software boost and keeps climbing, while
+-- the bar's own mixer deliberately stops at 1.0 to avoid distorting the output.
+-- So leaning on volume-up took the sound somewhere the wheel on the same pill
+-- would not go, and nothing said so.
+--
+-- Now routed into the shell, for the same reason the transport keys below are:
+-- the rule lives in one place. services/Audio.qml caps every route to the sink,
+-- so the keyboard, the pill's wheel and the mixer's slider agree. Same cost as
+-- the media keys, and knowingly paid -- these need the shell running.
 
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ -5%"), { description = "Reduce volume by 5%" })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("qs ipc call volume up"), { description = "Increase volume by 5%" })
 
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Toggle mute" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("qs ipc call volume down"), { description = "Reduce volume by 5%" })
+
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("qs ipc call volume mute"), { description = "Toggle mute" })
 
 -- These used to be `playerctl --player=spotify,%any`, which was a second
 -- implementation of a rule the bar already had: prefer Spotify, but fall back
@@ -294,7 +309,12 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("qs ipc call media next"), { descriptio
 
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("qs ipc call media previous"), { description = "Audio previous (prefers Spotify)" })
 
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOURCE@ toggle"), { description = "Toggle microphone" })
+-- The microphone stays a direct call, and stays out of the shell: the bar has
+-- opinions about the default *sink* -- a pill, a mixer, a cap -- and none at all
+-- about the source, so there is nothing here for a shell route to be consistent
+-- with. `wpctl` rather than the `pactl` it used to be, so the one remaining
+-- audio one-liner speaks PipeWire's own tool like everything else.
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { description = "Toggle microphone" })
 
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"), { description = "Open calculator" })
 

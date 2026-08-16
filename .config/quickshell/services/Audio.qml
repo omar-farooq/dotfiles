@@ -112,6 +112,37 @@ Singleton {
     }
 
     // -----------------------------------------------------------------
+    // The XF86Audio volume keys
+    //
+    // These land here rather than going straight to the sound server, and the
+    // cap above is the reason. `pactl set-sink-volume @DEFAULT_SINK@ +5%`, which
+    // is what the keys used to run, has no ceiling at all -- it walks past 100%
+    // into PipeWire's software boost and keeps going, so holding volume-up
+    // quietly took the output somewhere the mixer would not let the wheel go.
+    // Two rules for one thing, and only one of them written down.
+    //
+    // Routing through setVolume means the keyboard, the pill's wheel and the
+    // mixer's slider now share one answer to "how loud is allowed", the same
+    // way the transport keys and the media pill share one answer to "which
+    // player?" -- see the IpcHandler in shell.qml.
+    //
+    // The step is coarser than the wheel's 2%: a wheel is a continuous gesture
+    // being aimed, a key press is a discrete nudge, and five of them to cross
+    // the range is about right for the latter.
+    readonly property real keyStep: 0.05
+
+    function nudgeVolume(direction) {
+        if (!root.audio)
+            return;
+
+        root.setVolume(root.sink, root.audio.volume + direction * root.keyStep);
+    }
+
+    function toggleSinkMute() {
+        root.toggleMute(root.sink);
+    }
+
+    // -----------------------------------------------------------------
     // Taming loud starters
     //
     // Firefox opens every stream at whatever its page's volume slider says, and

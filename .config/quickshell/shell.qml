@@ -245,4 +245,31 @@ ShellRoot {
             Media.previous();
         }
     }
+
+    // The XF86Audio volume keys, which used to be `pactl set-sink-volume` --
+    // unbounded, so they climbed past 100% into PipeWire's software boost while
+    // the mixer's own slider stopped there. See the note above nudgeVolume in
+    // services/Audio.qml: the point of routing them here is that the keys, the
+    // pill's wheel and the mixer now share one ceiling, the same way the
+    // transport keys and the media pill share one answer to "which player?".
+    //
+    // The microphone key is deliberately NOT here. The bar has opinions about
+    // the default sink -- a pill, a mixer, a cap -- and none at all about the
+    // source, so there would be nothing for a mic call to be consistent with. It
+    // stays a one-line wpctl call in conf/keybindings.lua.
+    IpcHandler {
+        target: "volume"
+
+        function up(): void {
+            Audio.nudgeVolume(1);
+        }
+
+        function down(): void {
+            Audio.nudgeVolume(-1);
+        }
+
+        function mute(): void {
+            Audio.toggleSinkMute();
+        }
+    }
 }
