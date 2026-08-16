@@ -1,14 +1,18 @@
-// Mission Control: every workspace on this monitor as a live miniature.
+// Mission Control: every workspace on every monitor as a live miniature.
 //
 // Not a Picker, for the same reason PowerWindow is not one -- there is nothing
 // to search and nothing to filter towards. What it borrows is the overlay
 // recipe: an overlay-layer surface with an exclusive keyboard grab, opening on
 // whichever screen has focus.
 //
-// The grid geometry is computed rather than fixed. Cells have to keep the
-// monitor's aspect ratio to be honest miniatures, so the column count is chosen
-// to make them as large as will fit rather than being a constant -- three
-// workspaces on the ultrawide want a very different shape from eight.
+// One row per monitor, in the order the screens physically sit, rather than one
+// pooled grid. Pooling would put a 21:9 workspace beside a 16:9 one with nothing
+// to say why they are different shapes, and would lose the thing a
+// multi-monitor overview is for: seeing which screen a window is on.
+//
+// Cell height is uniform across rows and the width follows each monitor's own
+// aspect, so DP-1's cells come out wider than the other two. That is honest --
+// they are wider screens -- and it makes the rows identifiable at a glance.
 
 import QtQuick
 import Quickshell
@@ -42,16 +46,37 @@ PanelWindow {
     exclusiveZone: 0
     color: "transparent"
 
-    property int selected: 0
+    // Selection is (row, column) rather than one flat index, because the rows
+    // are ragged -- monitors need not have the same number of workspaces -- and
+    // a flat index would make Down mean something different in every column.
+    property int selGroup: 0
+    property int selIndex: 0
+
+    readonly property var groups: Overview.monitorGroups
 
     onVisibleChanged: {
         if (root.visible) {
             // Start on the workspace you are actually on, so Return with no
             // other input is a no-op rather than a jump somewhere arbitrary.
-            const i = Overview.workspaces.findIndex(ws => ws.active);
-            root.selected = i < 0 ? 0 : i;
+            root.selGroup = 0;
+            root.selIndex = 0;
+
+            for (let g = 0; g < root.groups.length; g++) {
+                const i = root.groups[g].workspaces.findIndex(ws => ws.active && ws.monitor && ws.monitor.name === root.groups[g].monitor.name);
+                if (i >= 0) {
+                    root.selGroup = g;
+                    root.selIndex = i;
+                    break;
+                }
+            }
+
             keys.forceActiveFocus();
         }
+    }
+
+    function selectedWorkspace() {
+        const g = root.groups[root.selGroup];
+        return g ? g.workspaces[root.selIndex] : null;
     }
 
     // As dark as Power's. This covers the whole screen and the miniatures are
@@ -74,56 +99,56 @@ PanelWindow {
         anchors.fill: parent
         focus: true
 
-        readonly property int count: Overview.workspaces.length
+        readonly property int headerHeight: 18
+        readonly property int headerGap: 6
+        readonly property int rowGap: Theme.gap * 2
 
-        // Chosen so the cells come out as large as possible while still fitting
-        // the area and keeping the monitor's aspect. Tried smallest-first
-        // because a wide, short grid suits an ultrawide better than a square
-        // one: at equal cell size, fewer rows means bigger cells.
-        readonly property int columns: {
-            if (keys.count <= 1)
-                return 1;
+        // Cell height is shared by every row, and is whichever of two limits
+        // bites first: the height available once the headers are paid for, or
+        // the height at which the widest row still fits across.
+        readonly property real cellHeight: {
+            const n = root.groups.length;
+            if (n === 0)
+                return 100;
 
-            const aspect = Overview.monitorWidth / Overview.monitorHeight;
-            let best = 1;
-            let bestSide = 0;
+            const chrome = n * (keys.headerHeight + keys.headerGap) + (n - 1) * keys.rowGap;
+            const byHeight = (area.height - chrome) / n;
 
-            for (let cols = 1; cols <= keys.count; cols++) {
-                const rows = Math.ceil(keys.count / cols);
-                const w = (area.width - (cols - 1) * Theme.gap * 2) / cols;
-                const h = (area.height - (rows - 1) * Theme.gap * 2) / rows;
-
-                // The limiting dimension, given the cell must keep `aspect`.
-                const side = Math.min(w, h * aspect);
-                if (side > bestSide) {
-                    bestSide = side;
-                    best = cols;
-                }
+            let byWidth = Infinity;
+            for (const g of root.groups) {
+                const count = g.workspaces.length;
+                const usable = area.width - (count - 1) * keys.rowGap;
+                byWidth = Math.min(byWidth, usable / (count * Overview.aspectOf(g.monitor)));
             }
-            return best;
+
+            return Math.max(60, Math.min(byHeight, byWidth));
         }
 
-        readonly property int rows: Math.max(1, Math.ceil(keys.count / keys.columns))
-
-        readonly property real cellWidth: {
-            const w = (area.width - (keys.columns - 1) * Theme.gap * 2) / keys.columns;
-            const h = (area.height - (keys.rows - 1) * Theme.gap * 2) / keys.rows;
-            return Math.max(80, Math.min(w, h * (Overview.monitorWidth / Overview.monitorHeight)));
+        // The widest row, so the narrower ones can be centred against it rather
+        // than left-aligned. Rows differ in width because the monitors differ in
+        // both aspect and workspace count, and a ragged left-aligned stack reads
+        // as a layout bug rather than as three different screens.
+        readonly property real gridWidth: {
+            let w = 0;
+            for (const g of root.groups) {
+                const count = g.workspaces.length;
+                w = Math.max(w, count * keys.cellHeight * Overview.aspectOf(g.monitor) + (count - 1) * keys.rowGap);
+            }
+            return w;
         }
-
-        readonly property real cellHeight: keys.cellWidth * (Overview.monitorHeight / Overview.monitorWidth)
 
         function move(dx, dy) {
-            if (keys.count === 0)
+            if (root.groups.length === 0)
                 return;
 
-            let col = root.selected % keys.columns;
-            let row = Math.floor(root.selected / keys.columns);
+            if (dy !== 0) {
+                root.selGroup = Math.max(0, Math.min(root.groups.length - 1, root.selGroup + dy));
+                // Keep the column where possible; a shorter row clamps.
+                root.selIndex = Math.min(root.selIndex, root.groups[root.selGroup].workspaces.length - 1);
+            }
 
-            col = Math.max(0, Math.min(keys.columns - 1, col + dx));
-            row = Math.max(0, Math.min(keys.rows - 1, row + dy));
-
-            root.selected = Math.min(keys.count - 1, row * keys.columns + col);
+            if (dx !== 0)
+                root.selIndex = Math.max(0, Math.min(root.groups[root.selGroup].workspaces.length - 1, root.selIndex + dx));
         }
 
         Keys.onPressed: event => {
@@ -147,7 +172,7 @@ PanelWindow {
             } else if (event.key === Qt.Key_Down || (event.key === Qt.Key_J && !chord)) {
                 keys.move(0, 1);
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                Overview.activate(Overview.workspaces[root.selected]);
+                Overview.activate(root.selectedWorkspace());
             } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && !chord) {
                 // Jump straight to a workspace by number, matching SUPER+<n>.
                 // Matched on id rather than position, so the digit means the
@@ -168,37 +193,69 @@ PanelWindow {
 
             anchors {
                 fill: parent
-                margins: Math.round(Math.min(parent.width, parent.height) * 0.06)
-                bottomMargin: Math.round(Math.min(parent.width, parent.height) * 0.06) + 28
+                margins: Math.round(Math.min(parent.width, parent.height) * 0.05)
+                bottomMargin: Math.round(Math.min(parent.width, parent.height) * 0.05) + 28
             }
 
-            Grid {
+            Column {
                 anchors.centerIn: parent
-
-                columns: keys.columns
-                spacing: Theme.gap * 2
+                spacing: keys.rowGap
+                width: keys.gridWidth
 
                 Repeater {
-                    model: Overview.workspaces
+                    model: root.groups
 
-                    WorkspaceCell {
+                    Column {
+                        id: section
+
                         required property var modelData
                         required property int index
 
-                        workspace: modelData
-                        active: Overview.open
+                        spacing: keys.headerGap
+                        width: parent.width
 
-                        width: keys.cellWidth
-                        height: keys.cellHeight
+                        readonly property real cellWidth: keys.cellHeight * Overview.aspectOf(section.modelData.monitor)
 
-                        // The keyboard selection reads as a lift rather than a
-                        // second border, so it never competes with the "you are
-                        // here" border the current workspace already carries.
-                        opacity: root.selected === index ? 1.0 : 0.72
+                        BarText {
+                            height: keys.headerHeight
 
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Theme.animation
+                            // Name plus resolution: the names alone do not say
+                            // which screen is which, and the shape of the row
+                            // below is the other half of the answer.
+                            text: `${section.modelData.monitor.name}   ${Math.round(Overview.logicalWidth(section.modelData.monitor))}x${Math.round(Overview.logicalHeight(section.modelData.monitor))}`
+                            opacity: 0.45
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+
+                        Row {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: keys.rowGap
+
+                            Repeater {
+                                model: section.modelData.workspaces
+
+                                WorkspaceCell {
+                                    required property var modelData
+                                    required property int index
+
+                                    workspace: modelData
+                                    active: Overview.open
+
+                                    width: section.cellWidth
+                                    height: keys.cellHeight
+
+                                    // The keyboard selection reads as a lift
+                                    // rather than a second border, so it never
+                                    // competes with the "you are here" border
+                                    // the current workspace already carries.
+                                    opacity: (root.selGroup === section.index && root.selIndex === index) ? 1.0 : 0.72
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: Theme.animation
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -213,7 +270,7 @@ PanelWindow {
                 bottomMargin: 24
             }
 
-            text: "Click or Return to switch  ·  a number to jump  ·  Esc to close"
+            text: Overview.dragging ? "Drop on a workspace to move the window there" : "Click or Return to switch  ·  drag a window to move it  ·  a number to jump  ·  Esc to close"
             opacity: 0.5
         }
     }

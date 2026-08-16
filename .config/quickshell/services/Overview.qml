@@ -29,41 +29,59 @@ Singleton {
 
     property bool open: false
 
-    // address -> { x, y, w, h, floating, fullscreen }, in LOGICAL pixels and
-    // local to the window's own monitor.
-    property var geometry: ({})
+    // The toplevel currently being dragged, or null. Held here rather than in
+    // the cell that owns it because two other things need to know: that cell has
+    // to lift its z so the dragged preview draws over its neighbours, and every
+    // OTHER cell wants to show itself as a target. Only one drag at a time, so
+    // one slot is enough.
+    property var dragging: null
 
-    // The overview shows one monitor's workspaces, the way each bar does -- see
-    // bar/Workspaces.qml, where per-monitor is a hard requirement rather than a
-    // preference. It also matches what the window itself does: like Power and
-    // Picker, it opens on whichever screen has focus, so showing another
-    // screen's workspaces on it would be answering a question nobody asked.
-    //
-    // Flip this to false to pool every monitor's workspaces into one grid. Left
-    // as a property because it is the one genuinely open question in the design
-    // and the answer is a matter of taste, not correctness.
-    readonly property bool perMonitor: true
+    // address -> { x, y, w, h, floating, fullscreen, stack }, in LOGICAL pixels
+    // and local to the window's own monitor.
+    property var geometry: ({})
 
     readonly property var monitor: Hyprland.focusedMonitor
 
     // Real workspaces only, in id order. Negative ids are Hyprland's special
     // workspaces (scratchpads), which have no place in a spatial overview.
-    readonly property var workspaces: {
-        const all = Hyprland.workspaces.values.filter(ws => ws.id > 0);
-        const mon = root.monitor;
+    readonly property var workspaces: Hyprland.workspaces.values.filter(ws => ws.id > 0).sort((a, b) => a.id - b.id)
 
-        const mine = (root.perMonitor && mon) ? all.filter(ws => ws.monitor && ws.monitor.name === mon.name) : all;
+    // Every monitor, each with its own workspaces: [{ monitor, workspaces }].
+    //
+    // Grouped rather than pooled into one flat grid. Pooling would put a 16:9
+    // workspace next to a 21:9 one with nothing to say why they are different
+    // shapes, and it would lose the one thing a multi-monitor overview is for --
+    // seeing which screen a window is on. Monitors are in x order, so the rows
+    // read left-to-right in the same order the screens physically sit.
+    readonly property var monitorGroups: {
+        const mons = Hyprland.monitors.values.slice().sort((a, b) => a.x - b.x);
 
-        return mine.sort((a, b) => a.id - b.id);
+        return mons.map(m => ({
+                    monitor: m,
+                    workspaces: root.workspaces.filter(ws => ws.monitor && ws.monitor.name === m.name)
+                })).filter(g => g.workspaces.length > 0);
     }
 
-    // The monitor's logical size, which is what window coordinates are in. Used
-    // as the aspect and the scale reference for every cell, so an empty
-    // workspace is the same shape as a full one.
-    readonly property real monitorWidth: (root.monitor && root.monitor.width / (root.monitor.scale || 1)) || 1920
-    readonly property real monitorHeight: (root.monitor && root.monitor.height / (root.monitor.scale || 1)) || 1080
+    // A monitor's logical size -- the frame window coordinates are expressed in.
+    // Per monitor rather than one global pair, because the three outputs here
+    // are not the same shape (DP-1 is 2.39:1, the other two are 16:9) and a cell
+    // has to carry its own screen's aspect to be an honest miniature of it.
+    function logicalWidth(mon) {
+        return (mon && mon.width / (mon.scale || 1)) || 1920;
+    }
+
+    function logicalHeight(mon) {
+        return (mon && mon.height / (mon.scale || 1)) || 1080;
+    }
+
+    function aspectOf(mon) {
+        return root.logicalWidth(mon) / root.logicalHeight(mon);
+    }
 
     onOpenChanged: {
+        // A drag cannot survive the window closing under it.
+        root.dragging = null;
+
         if (root.open) {
             // Re-read rather than cache. Windows move, and this is one cheap
             // subprocess against an action the user just asked for.
@@ -173,22 +191,62 @@ Singleton {
         root.hide();
     }
 
+    // Dispatchers go through the Lua API, NOT the plain Hyprland names.
+    //
+    // This config is Lua, and Hyprland evaluates everything arriving on
+    // `/dispatch` as Lua before anything else -- verified at the raw socket, so
+    // it is the compositor doing it rather than hyprctl. `focuswindow
+    // address:0x…` therefore comes back as a Lua syntax error, and it fails
+    // *silently* from Quickshell's point of view: the call returns, nothing
+    // happens, and only the shell log says why. Anything dispatched from here
+    // has to be an `hl.dsp.*` expression.
+    //
+    // The argument names are not in the stubs at /usr/share/hypr/stubs -- they
+    // are `fun(...)` there. They came out of the runtime errors, which list
+    // them: `hl.focus` takes one of direction/monitor/window/urgent_or_last/last.
     function focusWindow(toplevel) {
         if (!toplevel)
             return;
 
-        Hyprland.dispatch(`focuswindow address:0x${root.normaliseAddress(toplevel.address)}`);
+        Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${root.normaliseAddress(toplevel.address)}" })`);
         root.hide();
     }
 
     // For dragging a window between workspaces. `silent` keeps the current
     // workspace on screen instead of following the window across, which is the
     // whole point when the overview is showing both.
+    //
+    // One window at a time is deliberate and is what makes this safe: a bulk
+    // swap of two workspaces' contents would be a movetoworkspacesilent per
+    // window, which rebuilds the tiling tree and scrambles a dwindle layout.
+    // One deliberate move re-tiles only what it has to.
     function moveWindow(toplevel, wsId) {
         if (!toplevel)
             return;
 
-        Hyprland.dispatch(`movetoworkspacesilent ${wsId},address:0x${root.normaliseAddress(toplevel.address)}`);
+        // Dropping a window back where it started is a no-op, not a move --
+        // without this it still costs a dispatch and a re-read, and Hyprland
+        // re-tiles the workspace for nothing.
+        if (toplevel.workspace && toplevel.workspace.id === wsId)
+            return;
+
+        // There is no silent variant in the Lua API. `hl.dsp.window.move`
+        // accepts direction / x+y / workspace / into_group / out_of_group and
+        // nothing else -- a `silent = true` is accepted and then ignored, since
+        // unknown keys are not rejected. Measured: the view followed the window
+        // across, leaving you on the destination workspace once the overview
+        // closed.
+        //
+        // So the follow is undone instead. Where you were is captured first,
+        // because the move itself changes it -- and it is a workspace object
+        // rather than an id, so re-activating it lands on the right monitor even
+        // when the window was dragged onto a different screen.
+        const wasOn = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null;
+
+        Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${wsId}, window = "address:0x${root.normaliseAddress(toplevel.address)}" })`);
+
+        if (wasOn)
+            wasOn.activate();
 
         // The window has moved but `hyprctl clients` was read on open, so the
         // cached geometry now describes the old workspace. Re-read rather than

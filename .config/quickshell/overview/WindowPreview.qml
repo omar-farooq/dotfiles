@@ -133,9 +133,90 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: root.held ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
-            onClicked: root.activated()
+            // The drag target is the whole preview, so the picture comes with
+            // the pointer rather than a ghost outline -- at this scale a window
+            // IS its picture, and an outline would be unidentifiable.
+            drag.target: root
+            drag.threshold: 8
+
+            // Without this the full-screen dismiss MouseArea behind the grid
+            // takes the grab as soon as the pointer moves, and the drag never
+            // starts -- the press lands (a click works) but drag.active stays
+            // false forever.
+            preventStealing: true
+
+            onPressed: root.held = true
+
+            onReleased: {
+                root.held = false;
+
+                if (!root.dragging) {
+                    // Never crossed the threshold, so it was a click.
+                    root.activated();
+                    return;
+                }
+
+                // Drag.drop() returns the action the DropArea took. Anything
+                // other than a real drop -- released over a gap, over its own
+                // workspace, off the window entirely -- leaves the preview where
+                // the pointer left it, so it is put back either way. On a
+                // successful move the delegate is rebuilt in the target cell and
+                // this instance goes away regardless.
+                root.Drag.drop();
+                root.restore();
+            }
         }
     }
+
+    // -----------------------------------------------------------------
+    // Dragging between workspaces
+    // -----------------------------------------------------------------
+
+    property bool held: false
+
+    readonly property bool dragging: hover.drag.active
+
+    // Where the layout put it, so it can be put back. Captured on press rather
+    // than bound, because the layout bindings are broken by the drag itself:
+    // MouseArea's drag writes x/y directly, which clobbers them.
+    property real homeX: 0
+    property real homeY: 0
+
+    onDraggingChanged: {
+        if (root.dragging) {
+            root.homeX = root.x;
+            root.homeY = root.y;
+            Overview.dragging = root.toplevel;
+        } else {
+            Overview.dragging = null;
+        }
+    }
+
+    function restore() {
+        root.x = root.homeX;
+        root.y = root.homeY;
+    }
+
+    // Lifted while dragged: above its siblings inside the cell, and the cell
+    // itself lifts above its neighbours -- see WorkspaceCell.
+    //
+    // z bands, all positive: previews sit near 1000 (see WorkspaceCell's baseZ,
+    // and why it must not go negative), a dragged one at 10000, the workspace-id
+    // badge at 20000. Nothing here may sit at or below 0, which is where the
+    // cell's own click handler lives.
+    z: root.dragging ? 10000 : root.baseZ
+    property int baseZ: 1000
+
+    opacity: root.dragging ? 0.85 : 1.0
+
+    Drag.active: root.dragging
+    Drag.source: root
+    Drag.hotSpot.x: root.width / 2
+    Drag.hotSpot.y: root.height / 2
+
+    // Namespaced so a DropArea cannot be handed something that is not one of
+    // these previews.
+    Drag.keys: ["overview-window"]
 }
