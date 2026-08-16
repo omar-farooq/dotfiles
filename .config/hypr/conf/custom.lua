@@ -63,3 +63,20 @@ hl.window_rule({
     },
     no_blur = true,
 })
+
+-- A monitor that arrives after the wallpaper was last set has no wallpaper.
+--
+-- hyprpaper applies its config to the outputs that exist when it starts, and it
+-- is no longer restarted on every wallpaper change (scripts/wallpaper.sh sets
+-- the running daemon over IPC instead), so nothing else would ever cover a
+-- screen plugged in or woken up later. Found the hard way: HDMI-A-1 was absent
+-- from `hyprctl hyprpaper listactive` while DP-1 and DP-3 were fine, i.e. the TV
+-- was showing bare compositor background behind its windows.
+--
+-- `--reapply` is the cheap half of that script: it copies whatever the other
+-- screens are showing onto any output that has nothing, and skips pywal and the
+-- ImageMagick derivatives entirely -- the image has not changed, only the set of
+-- screens has.
+hl.on("monitor.added", function()
+    hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh --reapply")
+end)
