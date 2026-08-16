@@ -70,6 +70,12 @@ Pill {
         width: Theme.iconSize + 2
         height: Theme.iconSize + 2
         sourceSize: Qt.size(width, height)
+
+        // A Row lays its children out along x and leaves y alone, so without
+        // this the icon sits at the top of the pill rather than beside the
+        // text. The text items get away with it because BarText fills the
+        // pill's height and centres inside itself; a bare Image does not.
+        anchors.verticalCenter: parent.verticalCenter
     }
 
     BarText {
