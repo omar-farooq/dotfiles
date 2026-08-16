@@ -126,11 +126,14 @@ PanelWindow {
             const chrome = n * (keys.headerHeight + keys.headerGap) + (n - 1) * keys.rowGap;
             const byHeight = (area.height - chrome) / n;
 
+            // Each row is `count` cells plus the square + tile, so count gaps
+            // and a width of count*h*aspect + h. Solving that for h is where
+            // the `+ 1` comes from.
             let byWidth = Infinity;
             for (const g of root.groups) {
                 const count = g.workspaces.length;
-                const usable = area.width - (count - 1) * keys.rowGap;
-                byWidth = Math.min(byWidth, usable / (count * Overview.aspectOf(g.monitor)));
+                const usable = area.width - count * keys.rowGap;
+                byWidth = Math.min(byWidth, usable / (count * Overview.aspectOf(g.monitor) + 1));
             }
 
             return Math.max(60, Math.min(byHeight, byWidth));
@@ -144,7 +147,7 @@ PanelWindow {
             let w = 0;
             for (const g of root.groups) {
                 const count = g.workspaces.length;
-                w = Math.max(w, count * keys.cellHeight * Overview.aspectOf(g.monitor) + (count - 1) * keys.rowGap);
+                w = Math.max(w, count * keys.cellHeight * Overview.aspectOf(g.monitor) + keys.cellHeight + count * keys.rowGap);
             }
             return w;
         }
@@ -288,6 +291,53 @@ PanelWindow {
                                             duration: Theme.animation
                                         }
                                     }
+                                }
+                            }
+
+                            // Add a workspace to this monitor's row.
+                            //
+                            // Square rather than the monitor's aspect, and
+                            // outlined rather than filled: it is an action, not
+                            // a place, and at cell width it would read as a
+                            // workspace that happens to be empty.
+                            Rectangle {
+                                id: addTile
+
+                                width: keys.cellHeight
+                                height: keys.cellHeight
+                                radius: Theme.panelRadius
+
+                                color: addHover.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                                border.width: 1
+                                border.color: addHover.containsMouse ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0.12)
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: Theme.animation
+                                    }
+                                }
+
+                                Behavior on border.color {
+                                    ColorAnimation {
+                                        duration: Theme.animation
+                                    }
+                                }
+
+                                BarIcon {
+                                    anchors.centerIn: parent
+                                    text: Icons.addWorkspace
+                                    font.pixelSize: Math.max(14, keys.cellHeight * 0.18)
+                                    opacity: addHover.containsMouse ? 0.9 : 0.4
+                                }
+
+                                MouseArea {
+                                    id: addHover
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+
+                                    onClicked: Overview.createWorkspace(section.modelData.monitor)
                                 }
                             }
                         }

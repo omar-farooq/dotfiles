@@ -204,6 +204,30 @@ Singleton {
     // The argument names are not in the stubs at /usr/share/hypr/stubs -- they
     // are `fun(...)` there. They came out of the runtime errors, which list
     // them: `hl.focus` takes one of direction/monitor/window/urgent_or_last/last.
+    // Add a workspace to a monitor's row.
+    //
+    // Shells out to ws-scroll.sh rather than dispatching from here, for the
+    // reason bar/Workspaces.qml gives about its scroll wheel: choosing the id
+    // means knowing which ids conf/workspaces/default.lua pins to *other*
+    // monitors, and a second copy of that rule in QML would drift from the
+    // script's. `new` was added there for this.
+    //
+    // Nothing has to undo it afterwards. Ids 1-9 are `persistent = true`, so
+    // they survive being empty; anything minted above that is unbound, and
+    // Hyprland removes it the moment it is empty and no longer active. Verified
+    // 2026-08-16 -- which is the whole of the "auto-delete unused workspaces"
+    // half of this, already true before it was asked for.
+    function createWorkspace(mon) {
+        if (!mon)
+            return;
+
+        Quickshell.execDetached([`${Quickshell.env("HOME")}/.config/hypr/scripts/ws-scroll.sh`, "new", mon.name]);
+
+        // Creating switches to the new workspace, so staying open would leave
+        // the overview covering the empty screen it just put you on.
+        root.hide();
+    }
+
     function focusWindow(toplevel) {
         if (!toplevel)
             return;

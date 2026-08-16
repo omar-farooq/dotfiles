@@ -29,6 +29,9 @@ Singleton {
     // in Free Solid with `fc-list :charset=f009`.
     readonly property string overview: "\uf009"
 
+    // The + tile at the end of each row in Mission Control.
+    readonly property string addWorkspace: "\uf067"
+
     // Tools drawer
     readonly property string tools: "\uf5fd"
     readonly property string clipboard: "\uf0ea"
