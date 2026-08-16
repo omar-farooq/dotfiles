@@ -65,27 +65,27 @@ hl.config({
 -- blurred band across the top of every screen. Confirmed on a checkerboard
 -- wallpaper: with no threshold the gaps went flat grey.
 --
--- The pills sit at Theme.pillOpacity (0.85), so 0.3 clears them comfortably
--- while excluding the gaps. Do not raise it past the pill opacity -- 0.9 was
--- measured excluding the pills as well, which silently turns the whole rule off.
+-- The pills sit at Theme.pillOpacity, so 0.3 clears them comfortably while
+-- excluding the gaps. Do not raise it past the pill opacity -- 0.9 was measured
+-- excluding the pills as well, which silently turns the whole rule off, so this
+-- threshold has to stay below whatever that value is.
 --
--- Worth knowing what this does and does not buy, because it is easy to expect
--- more. At 0.85 the pills only show 15% of what is behind them, so the glass is
--- subtle: over a checkerboard -- the harshest backdrop there is -- blur on
--- versus off moved 57 pixels out of 13,200, and over the actual wallpapers it is
--- nil, because their top strip is smooth where the bar sits. It reads as
--- insurance rather than as a look: a pill that happens to land over busy content
--- stays clean instead of picking the texture up.
+-- How much the glass shows depends entirely on that value, which is why it is
+-- worth knowing the numbers. At 0.85 the pills showed only 15% of what was
+-- behind them and the effect was near-invisible: over a checkerboard -- the
+-- harshest backdrop there is -- blur on versus off moved 57 pixels out of
+-- 13,200, and over the real wallpapers nothing at all, their top strip being
+-- smooth where the bar sits. At the 0.55 the bar now runs, there is roughly
+-- three times as much backdrop coming through for it to work on.
 --
--- The obvious lever is Theme.pillOpacity, and it has been tried and rejected --
--- Omar's call, 2026-08-16, after looking at 0.55 live on all three monitors.
--- Do not re-propose it. Two pills get worse: the workspace row loses its
--- backdrop, so the idle workspaces stop reading as pills at all and the active
--- highlight loses its edge against a low-contrast pywal palette, and the Spotify
--- pill looks worse to him as well. Everything else gains only slightly, because
--- there is so little detail behind the bar to show through. His reasoning was
--- that a uniform bar beats a situational gain, which is the right way round for
--- something you look at all day.
+-- pillOpacity went 0.85 -> 0.55 on 2026-08-16 after Omar looked at it live
+-- twice; he turned it down the first time and came back to it. Worth knowing the
+-- cost he accepted rather than rediscovering it: the workspace row's backdrop
+-- thins, so the idle workspaces read less as pills and the active highlight
+-- loses some edge against a low-contrast pywal palette. If that ever starts to
+-- grate, the fix is a per-pill opacity override -- Pill.qml already takes an
+-- `accent` override and one for opacity sits beside it -- not a return to a
+-- single higher value for everything.
 --
 -- blur_popups because the popout panels are xdg-popups parented to the bar's
 -- surface, not layer surfaces of their own, so they are not matched by anything

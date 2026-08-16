@@ -102,7 +102,7 @@ Singleton {
 
     readonly property int pillHeight: 26
     readonly property int pillPadding: 11
-    readonly property real pillOpacity: 0.85
+    readonly property real pillOpacity: 0.55
 
     // Gap between pills. Also the gap between workspace buttons, halved.
     readonly property int gap: 8
