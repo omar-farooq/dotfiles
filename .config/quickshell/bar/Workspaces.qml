@@ -231,7 +231,7 @@ Pill {
     // (2) Scrolling. Pill emits this for the whole pill area, padding included.
     //
     // This shells out to ws-scroll.sh rather than dispatching from here because
-    // the script also knows which ids conf/workspaces/default.lua pins to other
+    // the script also knows which ids conf/workspaces.lua pins to other
     // monitors: going past the end of a row mints a genuinely free id instead
     // of stealing a slot that belongs to another screen and dragging that
     // workspace over. Reimplementing that in QML would be a second copy of the

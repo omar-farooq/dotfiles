@@ -8,9 +8,7 @@
 
 -- Animations
 
--- name "Classic"
-
--- ----------------------------------------------------- 
+-- -----------------------------------------------------
 
 hl.config({
     animations = {
@@ -18,7 +16,13 @@ hl.config({
     },
 })
 
--- Restored by hand: hyprconf2lua silently dropped every bezier/animation line.
+-- hyprconf2lua dropped every `bezier =` and `animation =` line from the .conf
+-- without flagging it, which left this file as just `enabled = true` -- i.e.
+-- Hyprland's stock animations. Restored by hand from ML4W's original hyprlang
+-- animations/default.conf, which was upstream's file and never lived in this tree.
+--
+-- `bezier = NAME, x1, y1, x2, y2`            -> hl.curve(NAME, { type = "bezier", points = {{x1,y1},{x2,y2}} })
+-- `animation = LEAF, ON, SPEED, CURVE[, STYLE]` -> hl.animation({ leaf, enabled, speed, bezier[, style] })
 
 hl.curve("myBezier", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
 

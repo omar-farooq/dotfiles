@@ -208,7 +208,7 @@ Singleton {
     //
     // Shells out to ws-scroll.sh rather than dispatching from here, for the
     // reason bar/Workspaces.qml gives about its scroll wheel: choosing the id
-    // means knowing which ids conf/workspaces/default.lua pins to *other*
+    // means knowing which ids conf/workspaces.lua pins to *other*
     // monitors, and a second copy of that rule in QML would drift from the
     // script's. `new` was added there for this.
     //

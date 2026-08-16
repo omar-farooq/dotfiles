@@ -10,15 +10,13 @@ local colors = require("conf.colors")
 
 -- General window layout and colors
 
--- name: "Default"
-
 -- ----------------------------------------------------- 
 
 hl.config({
     general = {
         gaps_in = 10,
         gaps_out = 14,
-        border_size = 2,
+        border_size = 1,
         layout = "dwindle",
         resize_on_border = true,
         col = {

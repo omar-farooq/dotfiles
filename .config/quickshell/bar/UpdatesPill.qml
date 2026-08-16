@@ -15,7 +15,7 @@ Pill {
     accent: Updates.lots ? Theme.danger : (Updates.many ? Theme.warning : Theme.surface)
 
     onClicked: {
-        // The floating class is what conf/windowrules picks up to give this its
+        // The floating class is what conf/windowrules.lua picks up to give this its
         // own window rather than tiling it into whatever is open.
         Quickshell.execDetached(["alacritty", "--class", "dotfiles-floating", "-e", "yay", "-Syu"]);
     }

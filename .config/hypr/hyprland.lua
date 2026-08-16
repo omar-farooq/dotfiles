@@ -10,20 +10,30 @@
 -- |_| |_|\__, | .__/|_|  |_|\__,_|_| |_|\__,_|
 --        |___/|_|
 --
--- -----------------------------------------------------
--- IMPORTANT: Don't overwrite ML4W configuration.
--- Create your own custom configuration variation instead.
--- https://github.com/mylinuxforwork/dotfiles/wiki/Configuration-Variations
--- -----------------------------------------------------
-
--- hyprlang's `source =` becomes require(). Module names are relative to
--- ~/.config/hypr (package.path is set to `<config dir>/?.lua`), and each module
--- applies its settings as a side effect rather than returning a table.
+-- One file per concern, each required once from here. Module names are relative
+-- to ~/.config/hypr (package.path is `<config dir>/?.lua`), and each applies its
+-- settings as a side effect rather than returning a table -- hyprlang's
+-- `source =` in Lua form.
+--
+-- This used to be two hops rather than one: every line below named a
+-- single-line file (conf/animation.lua) whose whole body was `require` of the
+-- real one (conf/animations/default.lua), sitting in a directory of six or ten
+-- alternatives. That was ML4W's "configuration variations" mechanism -- its
+-- settings GUI picked a variant by rewriting the middle file. That app is
+-- deleted, so nothing could select any of them and the alternatives were
+-- unreachable by anything but a hand edit, which is what editing the one live
+-- file already is. Thirty-two dead variants and eight middle files went on
+-- 2026-08-16; the survivors moved up to where the middle files used to be.
+--
+-- conf/environments/ is the one directory left, and deliberately: default,
+-- nvidia and kvm are real alternatives for real hardware, so conf/environment.lua
+-- is a selector with something to select. Everything else here selected from a
+-- set of one.
 
 -- -----------------------------------------------------
 -- Monitor
 -- -----------------------------------------------------
-require("conf.monitor")
+require("conf.monitors")
 
 -- -----------------------------------------------------
 -- Autostart
@@ -51,23 +61,23 @@ require("conf.keyboard")
 -- Was `source = ~/.cache/wal/colors-hyprland.conf`, which defined $color0..$color15
 -- as hyprlang variables. Lua has no equivalent, so conf/colors.lua parses that
 -- same pywal file into a table and the modules that need a colour require() it
--- directly -- see conf/windows/*.lua. Nothing to pull in here.
+-- directly -- see conf/windows.lua. Nothing to pull in here.
 
 -- -----------------------------------------------------
 -- Load configuration files
 -- -----------------------------------------------------
-require("conf.window")
-require("conf.workspace")
-require("conf.decoration")
-require("conf.layout")
+require("conf.windows")
+require("conf.workspaces")
+require("conf.decorations")
+require("conf.layouts")
 require("conf.misc")
-require("conf.keybinding")
-require("conf.windowrule")
+require("conf.keybindings")
+require("conf.windowrules")
 
 -- -----------------------------------------------------
 -- Animation
 -- -----------------------------------------------------
-require("conf.animation")
+require("conf.animations")
 
 -- -----------------------------------------------------
 -- Custom
@@ -76,7 +86,7 @@ require("conf.custom")
 
 -- conf/ml4w.lua was dissolved rather than renamed: its environment variables
 -- are in conf/environments/base.lua and its window rules in
--- conf/windowrules/default.lua, both of which are already required above.
+-- conf/windowrules.lua, both of which are already required above.
 
 -- -----------------------------------------------------
 -- Environment for xdg-desktop-portal-hyprland

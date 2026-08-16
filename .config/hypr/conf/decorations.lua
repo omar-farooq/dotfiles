@@ -8,8 +8,6 @@
 
 -- General window decoration
 
--- name: "Default"
-
 -- ----------------------------------------------------- 
 
 -- rounding and inactive_opacity used to be overwritten a few seconds into every

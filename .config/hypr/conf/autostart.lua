@@ -44,5 +44,5 @@ end)
 -- Settings app's hyprctl.sh, which slept three seconds and then reapplied its
 -- own hyprctl.json over the top of this config -- so the file you edited was not
 -- the last word on decoration:rounding or decoration:inactive_opacity. Those two
--- values now live in conf/decorations/default.lua, and the script, its JSON and
+-- values now live in conf/decorations.lua, and the script, its JSON and
 -- the AppImage that generated them have been removed.

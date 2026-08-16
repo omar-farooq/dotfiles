@@ -67,7 +67,7 @@ mapfile -t ids < <(
 target=""
 
 # The lowest id that is neither in use nor pinned to a monitor by
-# conf/workspaces/default.lua, counting up from $1.
+# conf/workspaces.lua, counting up from $1.
 #
 # Ids that the config pins are off limits: taking one would claim a slot
 # belonging to another screen and drag that workspace over here. Reading the
