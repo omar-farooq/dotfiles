@@ -107,9 +107,12 @@ Pill {
         // the centre is a pill appearing or disappearing, which is information;
         // a track being one word longer is not.
         //
-        // The cost is trailing space inside the pill on a short track name,
-        // which is the deliberate trade: a stable bar beats a snug one.
+        // The cost is slack inside the pill on a short track name, which is the
+        // deliberate trade: a stable bar beats a snug one. Centred so that slack
+        // is split evenly -- left-aligned it all pooled on the right and read as
+        // a pill that had failed to fill rather than one holding its size.
         width: 260
+        horizontalAlignment: Text.AlignHCenter
 
         // Paused fades rather than swapping in a play glyph: the pill already
         // says what is loaded, and the only question left is whether it is

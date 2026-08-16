@@ -65,5 +65,6 @@ Pill {
         // retitled itself. Narrower than the old 420 cap because it now shares
         // the centre with the track rather than sitting alone on the left.
         width: 300
+        horizontalAlignment: Text.AlignHCenter
     }
 }
