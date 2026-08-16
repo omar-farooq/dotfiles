@@ -82,12 +82,6 @@ PanelWindow {
             screen: bar.modelData
         }
 
-        // Last in the row on purpose: it is the one item here whose width is
-        // unbounded, so anything after it would be shoved about by the title of
-        // whatever happens to be focused.
-        WindowTitle {
-            screen: bar.modelData
-        }
     }
 
     // The centre is for content that comes and goes -- Omar's call, 2026-08-16.
@@ -107,6 +101,13 @@ PanelWindow {
         spacing: Theme.gap
 
         SpotifyPill {}
+
+        // Second in the row, so the track -- which is the same width whatever
+        // is playing -- holds the centre and the title, whose width is
+        // unbounded, grows off to one side rather than shoving the music about.
+        WindowTitle {
+            screen: bar.modelData
+        }
     }
 
     Row {

@@ -14,9 +14,31 @@ Pill {
     // waybar's `separate-outputs`. Each bar names the window focused on its own
     // screen -- not whichever window holds focus globally, which would have all
     // three bars saying the same thing.
+    //
+    // Found by the activated flag on the workspace's own toplevels, NOT by
+    // `activeWorkspace.activeToplevel`. That is what this used to read and it is
+    // why the pill has drawn nothing since the waybar migration: measured
+    // 2026-08-16 across all three bars, activeToplevel was empty every time
+    // while the workspace's `toplevels` list was correctly populated. Same
+    // family as the lastIpcObject trap in Workspaces.qml -- the convenience
+    // accessor is not filled in, the underlying list is.
+    //
+    // Known limit: `activated` is the compositor's single global focus, so only
+    // the monitor that actually holds focus names a window; the other bars show
+    // nothing rather than each naming the last window focused on their own
+    // screen. That is a fair reading of "focused on this screen" -- an unfocused
+    // monitor has no focused window -- but it does mean the pill comes and goes
+    // as you move between monitors, which waybar's version did not do.
     readonly property var toplevel: {
         const mon = Hyprland.monitorFor(root.screen);
-        return mon && mon.activeWorkspace ? mon.activeWorkspace.activeToplevel : null;
+        const ws = mon ? mon.activeWorkspace : null;
+        const list = (ws && ws.toplevels) ? ws.toplevels.values : [];
+
+        for (const t of list)
+            if (t.activated)
+                return t;
+
+        return null;
     }
 
     readonly property string title: root.toplevel ? root.shorten(root.toplevel.title) : ""
