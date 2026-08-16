@@ -100,9 +100,16 @@ Pill {
         font.weight: Font.Normal
         elide: Text.ElideRight
 
-        // Track names run long, and this sits on the left where it would
-        // otherwise push the window title along.
-        width: Math.min(implicitWidth, 260)
+        // Fixed, not capped. It was `Math.min(implicitWidth, 260)`, which made
+        // the pill the width of whatever was playing -- so the centre section
+        // shifted on every track change, and again whenever the window title
+        // beside it changed. A constant width means the only thing that moves
+        // the centre is a pill appearing or disappearing, which is information;
+        // a track being one word longer is not.
+        //
+        // The cost is trailing space inside the pill on a short track name,
+        // which is the deliberate trade: a stable bar beats a snug one.
+        width: 260
 
         // Paused fades rather than swapping in a play glyph: the pill already
         // says what is loaded, and the only question left is whether it is

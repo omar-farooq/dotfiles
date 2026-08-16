@@ -59,9 +59,11 @@ Pill {
         font.weight: Font.Normal
         elide: Text.ElideRight
 
-        // Capped, so a long document title can't push the centred workspace row
-        // off centre. implicitWidth is the untruncated width and does not
-        // depend on width, so this is not a binding loop.
-        width: Math.min(implicitWidth, 420)
+        // Fixed, not capped -- same reasoning as the track name in
+        // SpotifyPill. A capped width still tracked the content below the cap,
+        // so the centre section moved every time focus changed or a browser tab
+        // retitled itself. Narrower than the old 420 cap because it now shares
+        // the centre with the track rather than sitting alone on the left.
+        width: 300
     }
 }
