@@ -6,7 +6,8 @@
 --
 -- Usage:
 --   local colors = require("conf.colors")
---   colors.color11 --> "rgb(5A6592)"
+--   colors.color11              --> "rgb(5A6592)"
+--   colors.dim(colors.color11, 0.2) --> "rgba(5A659233)"
 
 ---@module 'hl'
 
@@ -32,6 +33,23 @@ if file then
         end
     end
     file:close()
+end
+
+-- The same colour at a lower strength, as `rgba(RRGGBBAA)`.
+--
+-- For expressing a pair like active/inactive as one hue at two intensities
+-- rather than as two different hues -- the eye reads brightness faster than it
+-- reads colour, and one hue survives a wallpaper change that swaps the whole
+-- palette around. Returns the input untouched if it is not a plain `rgb(...)`,
+-- so a hand-written literal or a fallback cannot break the config parse.
+function colors.dim(value, alpha)
+    local hex = tostring(value):match("^rgba?%((%x+)%)$")
+
+    if not hex or #hex < 6 then
+        return value
+    end
+
+    return string.format("rgba(%s%02x)", hex:sub(1, 6), math.floor(alpha * 255 + 0.5))
 end
 
 return colors

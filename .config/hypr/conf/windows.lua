@@ -19,9 +19,23 @@ hl.config({
         border_size = 1,
         layout = "dwindle",
         resize_on_border = true,
+        -- The focused window gets the loud border, the rest recede.
+        --
+        -- It was the other way round until 2026-08-16: active was color11, a
+        -- muted blue-grey that all but disappeared against a dark wallpaper,
+        -- while inactive was a hard-coded pure white. So every window you were
+        -- NOT using was outlined more brightly than the one you were, and since
+        -- inactive_opacity is 1.0 the border is the only focus cue there is.
+        -- An ml4w default that nobody had reason to look at twice.
+        --
+        -- `foreground` rather than one of the numbered colours because it is the
+        -- one entry pywal guarantees is legible against the rest of the palette,
+        -- whatever the wallpaper does. Same hue at two strengths rather than two
+        -- different hues: brightness is read faster than colour, and it cannot
+        -- come out clashing on a palette nobody has seen yet.
         col = {
-            active_border = colors.color11,
-            inactive_border = "rgba(ffffffff)",
+            active_border = colors.foreground,
+            inactive_border = colors.dim(colors.foreground, 0.2),
         },
     },
 })

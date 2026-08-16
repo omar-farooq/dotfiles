@@ -26,7 +26,6 @@ hl.config({
             new_optimizations = true,
             ignore_opacity = true,
             xray = true,
-            -- blurls = quickshell
         },
         active_opacity = 1.0,
         inactive_opacity = 1.0,
@@ -41,4 +40,52 @@ hl.config({
         --    shadow_render_power = 3
         --    col.shadow = 0x66000000
     },
+})
+
+-- Frosted glass behind the bar's pills.
+--
+-- The blur block above only ever applied to windows; layer surfaces need to ask
+-- for it. This lived in that block as a dead `-- blurls = quickshell` comment
+-- since the waybar days, where it could not have worked anyway -- `blurls` was
+-- replaced by layer rules, which in Lua are hl.layer_rule.
+--
+-- The namespace match is ANCHORED, and that is the whole trick. Quickshell names
+-- most of its surfaces for what they are -- quickshell-picker, quickshell-overview,
+-- quickshell-power, quickshell-popout-catcher -- and leaves the plain "quickshell"
+-- to the ones that do not override it, which is the bar and the notification
+-- overlay. So `^(quickshell)$` picks out exactly the two translucent surfaces
+-- that want glass, and an unanchored match would have swept in the full-screen
+-- overlays as well: a whole-screen blur pass, on three monitors, behind a dim
+-- that was tuned without one.
+--
+-- ignore_alpha is not optional, and it is a threshold BELOW which nothing is
+-- blurred. Without it the blur applies to the surface's whole rectangle, and the
+-- bar's rectangle is the full width of the monitor -- so the deliberately empty
+-- space between pills, which exists to let the wallpaper through, comes out as a
+-- blurred band across the top of every screen. Confirmed on a checkerboard
+-- wallpaper: with no threshold the gaps went flat grey.
+--
+-- The pills sit at Theme.pillOpacity (0.85), so 0.3 clears them comfortably
+-- while excluding the gaps. Do not raise it past the pill opacity -- 0.9 was
+-- measured excluding the pills as well, which silently turns the whole rule off.
+--
+-- Worth knowing what this does and does not buy, because it is easy to expect
+-- more. At 0.85 the pills only show 15% of what is behind them, so the glass is
+-- subtle: over a checkerboard -- the harshest backdrop there is -- blur on
+-- versus off moved 57 pixels out of 13,200, and over the actual wallpapers it is
+-- nil, because their top strip is smooth where the bar sits. It reads as
+-- insurance rather than as a look: a pill that happens to land over busy content
+-- stays clean instead of picking the texture up. Dropping pillOpacity to ~0.55
+-- makes it obvious frosted glass (measured, and clearly visible) -- but that is a
+-- change to how the bar looks, not to whether this rule is correct.
+--
+-- blur_popups because the popout panels are xdg-popups parented to the bar's
+-- surface, not layer surfaces of their own, so they are not matched by anything
+-- here and would otherwise be the one translucent thing without glass.
+hl.layer_rule({
+    name         = "quickshell-glass",
+    match        = { namespace = "^(quickshell)$" },
+    blur         = true,
+    blur_popups  = true,
+    ignore_alpha = 0.3,
 })
