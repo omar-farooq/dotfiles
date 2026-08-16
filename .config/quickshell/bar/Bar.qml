@@ -71,25 +71,34 @@ PanelWindow {
 
         AppMenu {}
 
+        // Moved out of the centre 2026-08-16, Omar's call -- the bar had pills
+        // scattered left, centre and right and read as untidy. This is the thing
+        // glanced at most often, and the left edge is where the eye starts.
+        //
+        // After AppMenu rather than before it: the Apps button has been in that
+        // corner since waybar and it is muscle memory, so the workspaces take
+        // the leftmost position that does not displace it.
+        Workspaces {
+            screen: bar.modelData
+        }
+
         // Where waybar's quicklinks group sat, so the bar reads the same.
         SpotifyPill {}
 
+        // Last in the row on purpose: it is the one item here whose width is
+        // unbounded, so anything after it would be shoved about by the title of
+        // whatever happens to be focused.
         WindowTitle {
             screen: bar.modelData
         }
     }
 
-    Row {
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            verticalCenter: parent.verticalCenter
-        }
-        spacing: Theme.gap
-
-        Workspaces {
-            screen: bar.modelData
-        }
-    }
+    // The centre is deliberately empty, being evaluated as of 2026-08-16. Two
+    // clean clusters read as tidier than three, and the obvious centre
+    // candidate -- the Spotify pill -- is absent whenever Spotify is closed, so
+    // putting it here would make the bar gain and lose a whole cluster rather
+    // than settle down. Anything that fills this needs to be ALWAYS present and
+    // roughly fixed in width; the clock is the only current pill that qualifies.
 
     Row {
         anchors {
