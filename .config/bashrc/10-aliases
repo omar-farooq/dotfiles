@@ -30,6 +30,25 @@ alias android-mount='aft-mtp-mount ~/mnt'
 #               and then again with xclip, the second being an X11 tool on a
 #               Wayland session. `figlet <text> | wl-copy` is the whole idea.
 
+# Removed 2026-08-16, all for the same reason as `ts` above -- they named tools
+# or a session this machine does not have:
+#   update-grub -- `sudo grub-mkconfig -o /boot/grub/grub.cfg`. There is no
+#                  /boot/grub and grub-mkconfig is not installed; this machine
+#                  boots systemd-boot. Exactly what the note on `ts` says, which
+#                  is how it survived: the reasoning was written down next door
+#                  and this line was not re-read against it.
+#   Qtile       -- `startx`. Neither qtile, startx nor xinit is installed, and
+#                  the sole X11 session on this machine was retired long ago.
+#   res1, res2  -- `xrandr --output DisplayPort-0 ...`. Wayland session, and
+#                  there is no DisplayPort-0 either: the outputs are DP-1, DP-3
+#                  and HDMI-A-1.
+#   setkb       -- `setxkbmap de`. This was the actively harmful one rather than
+#                  merely dead: setxkbmap still exists and under Wayland it
+#                  reaches XWayland clients, so running it would have given X11
+#                  applications a German layout while everything native stayed
+#                  on the `gb` that conf/keyboard.lua sets. A dead alias that
+#                  half-works is worse than one that errors.
+
 # -----------------------------------------------------
 # Diagnosis
 # -----------------------------------------------------
@@ -46,13 +65,6 @@ alias hypr-diagnosis='~/.config/hypr/scripts/diagnosis.sh'
 # ml4w-settings themselves -- the Welcome and Dotfiles Settings AppImages.
 
 # -----------------------------------------------------
-# Window Managers
-# -----------------------------------------------------
-
-alias Qtile='startx'
-# Hyprland with Hyprland
-
-# -----------------------------------------------------
 # Git
 # -----------------------------------------------------
 alias gs="git status"
@@ -64,15 +76,3 @@ alias gst="git stash"
 alias gsp="git stash; git pull"
 alias gcheck="git checkout"
 alias gcredential="git config credential.helper store"
-
-# -----------------------------------------------------
-# System
-# -----------------------------------------------------
-alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
-
-# -----------------------------------------------------
-# Qtile
-# -----------------------------------------------------
-alias res1='xrandr --output DisplayPort-0 --mode 2560x1440 --rate 120'
-alias res2='xrandr --output DisplayPort-0 --mode 1920x1080 --rate 120'
-alias setkb='setxkbmap de;echo "Keyboard set back to de."'

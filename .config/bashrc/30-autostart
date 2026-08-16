@@ -5,13 +5,17 @@
 # -----------------------------------------------------
 # Fastfetch
 # -----------------------------------------------------
+# A terminal inside the session gets fastfetch; a real TTY gets the "how do I
+# start the desktop" hint instead, which is the one place it is actually useful.
+#
+# The Qtile branch went with the Qtile aliases on 2026-08-16. It tested for
+# /bin/qtile, which does not exist here and by the look of it never did, so it
+# printed nothing -- and had it ever fired it would have offered a session that
+# could not be started, since startx is not installed either.
 if [[ $(tty) == *"pts"* ]]; then
     fastfetch --config examples/14
 else
     echo
-    if [ -f /bin/qtile ]; then
-        echo "Start Qtile X11 with command Qtile"
-    fi
     if [ -f /bin/hyprctl ]; then
         echo "Start Hyprland with command Hyprland"
     fi
