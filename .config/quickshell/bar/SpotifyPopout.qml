@@ -22,9 +22,14 @@ import "root:/services"
 Popout {
     id: root
 
-    // Lines up with the pill's left edge: this is the one popout hanging off
-    // the bar's left-hand section. See Popout.alignLeft.
-    alignLeft: true
+    // Right-aligned like every other popout in the bar. This used to set
+    // alignLeft, which existed solely for it -- the pill was the one thing
+    // hanging off the bar's left-hand section, where a right-aligned panel
+    // would have grown off the edge of the screen. The pill moved to the centre
+    // on 2026-08-16, so the exception lost its reason and the default is both
+    // safe (a 320-wide panel from mid-screen fits on every output here) and
+    // consistent with Calendar, Volume, Hardware and Notifications.
+    alignLeft: false
 
     readonly property int contentWidth: 320
     readonly property int artSize: 84

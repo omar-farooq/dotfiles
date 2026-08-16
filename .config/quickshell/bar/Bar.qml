@@ -82,9 +82,6 @@ PanelWindow {
             screen: bar.modelData
         }
 
-        // Where waybar's quicklinks group sat, so the bar reads the same.
-        SpotifyPill {}
-
         // Last in the row on purpose: it is the one item here whose width is
         // unbounded, so anything after it would be shoved about by the title of
         // whatever happens to be focused.
@@ -93,12 +90,24 @@ PanelWindow {
         }
     }
 
-    // The centre is deliberately empty, being evaluated as of 2026-08-16. Two
-    // clean clusters read as tidier than three, and the obvious centre
-    // candidate -- the Spotify pill -- is absent whenever Spotify is closed, so
-    // putting it here would make the bar gain and lose a whole cluster rather
-    // than settle down. Anything that fills this needs to be ALWAYS present and
-    // roughly fixed in width; the clock is the only current pill that qualifies.
+    // The centre is for content that comes and goes -- Omar's call, 2026-08-16.
+    //
+    // Worth writing down because it settles an argument against putting the
+    // Spotify pill here: that pill is deliberately absent whenever Spotify is
+    // closed, so the centre gains and loses a cluster as you use the machine.
+    // Under this rule that is the point rather than a defect -- the two fixed
+    // clusters are the left and the right, and the middle is where the bar says
+    // what is happening right now. The window title belongs here too on the
+    // same reasoning, once it works again.
+    Row {
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            verticalCenter: parent.verticalCenter
+        }
+        spacing: Theme.gap
+
+        SpotifyPill {}
+    }
 
     Row {
         anchors {
