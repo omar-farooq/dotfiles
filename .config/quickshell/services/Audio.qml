@@ -165,15 +165,16 @@ Singleton {
     readonly property var tameApps: ["firefox"]
 
     // In the same perceptual scale as everything else here -- `PwNodeAudio`'s
-    // volume is the cube root of PipeWire's raw `channelVolumes`, so 0.5 here
-    // lands as 0.125 linear, and the mixer's "50%" means this too. That is the
+    // volume is the cube root of PipeWire's raw `channelVolumes`, so 0.8 here
+    // lands as 0.512 linear, and the mixer's "80%" means this too. That is the
     // scale a volume control should be in, and it is why WirePlumber's
     // `state.default-volume`, which takes the *linear* value, would have needed
-    // 0.125 to mean the same thing.
+    // 0.512 to mean the same thing.
     //
-    // 0.5 sits just under the level Omar picks by hand: YouTube's page slider at
-    // 17 is 0.17 linear, which is 0.55 here.
-    readonly property real tameVolume: 0.5
+    // Raised from 0.5 -- that landed noticeably below the level Omar picks by
+    // hand (YouTube's page slider at 17 is 0.17 linear, 0.55 here), so nearly
+    // every video meant reaching for the widget anyway.
+    readonly property real tameVolume: 0.8
 
     // Streams already dealt with, by node id. Rebuilt from the live list on
     // every pass rather than grown forever, because PipeWire reuses node ids: an

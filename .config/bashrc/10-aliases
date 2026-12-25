@@ -9,8 +9,7 @@ alias c='clear'
 alias nf='fastfetch'
 alias pf='fastfetch'
 alias ff='fastfetch'
-alias ls='eza -a --icons'
-alias ll='eza -al --icons'
+alias ll='ls -alh'
 alias lt='eza -a --tree --level=1 --icons'
 alias shutdown='systemctl poweroff'
 alias v='$EDITOR'
@@ -48,6 +47,17 @@ alias android-mount='aft-mtp-mount ~/mnt'
 #                  applications a German layout while everything native stayed
 #                  on the `gb` that conf/keyboard.lua sets. A dead alias that
 #                  half-works is worse than one that errors.
+
+# Removed 2026-09-18:
+#   ls  -- `eza -a --icons`. eza's flags are not ls's, and the alias put them
+#          under ls's name, so GNU muscle memory silently hit a different
+#          parser. `ls -ltr` dies on `-t`, which in eza is --time=FIELD (which
+#          timestamp to show) and swallows the `r` as its value. `-a` also made
+#          every listing include dotfiles with no way to ask for fewer.
+#          eza itself is still installed and still on PATH under its own name,
+#          where its flags are the ones its --help documents. `lt` below keeps
+#          the one thing eza does that ls cannot do at all.
+#   ll  -- was `eza -al --icons`, same collision; now plain `ls -alh`.
 
 # -----------------------------------------------------
 # Diagnosis

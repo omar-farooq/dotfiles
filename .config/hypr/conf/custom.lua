@@ -6,13 +6,13 @@
 
 -- Add your additional Hyprland configurations here
 
--- 
+--
 
--- This is an additional key binding 
+-- This is an additional key binding
 
 -- bind = $mainMod CTRL, up, workspace, empty
 
--- 
+--
 
 -- Example for xwayland
 
@@ -45,23 +45,23 @@ hl.env("SDL_VIDEODRIVER", "wayland")
 -- NB: class is an EXACT match now, NOT a regex. "alacritty-cava-bg" is the
 -- --class passed by scripts/manage-cava.sh.
 if hl.plugin.hyprwinwrap ~= nil then
-    hl.plugin.hyprwinwrap.window({
-        class  = "alacritty-cava-bg",
-        layer  = 0,
-        -- Percentages of the screen. size_y = 97 would leave a strip for the bar.
-        pos_x  = 0,
-        pos_y  = 0,
-        size_x = 100,
-        size_y = 100,
-    })
+	hl.plugin.hyprwinwrap.window({
+		class = "alacritty-cava-bg",
+		layer = 0,
+		-- Percentages of the screen. size_y = 97 would leave a strip for the bar.
+		pos_x = 0,
+		pos_y = 0,
+		size_x = 100,
+		size_y = 100,
+	})
 end
 
 hl.window_rule({
-    name  = "alacritty",
-    match = {
-        class = "^(Alacritty)$",
-    },
-    no_blur = true,
+	name = "alacritty",
+	match = {
+		class = "^(Alacritty)$",
+	},
+	no_blur = true,
 })
 
 -- A monitor that arrives after the wallpaper was last set has no wallpaper.
@@ -78,5 +78,12 @@ hl.window_rule({
 -- ImageMagick derivatives entirely -- the image has not changed, only the set of
 -- screens has.
 hl.on("monitor.added", function()
-    hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh --reapply")
+	hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh --reapply")
 end)
+
+-- wide color gamut is enabled but the display is not in 10bit mode error resolution
+hl.config({
+	render = {
+		cm_auto_hdr = 0,
+	},
+})
